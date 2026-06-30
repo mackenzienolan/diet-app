@@ -139,6 +139,9 @@
     "packages/sync": {
       "name": "@diet-app/sync",
       "version": "0.0.0",
+      "dependencies": {
+        "zod": "^3.24.1",
+      },
       "devDependencies": {
         "@diet-app/config": "workspace:*",
         "@types/bun": "latest",
