@@ -57,7 +57,7 @@ Deferred from MVP:
 
 | Plan | Title | Priority | Effort | Depends on | Status |
 |------|-------|----------|--------|------------|--------|
-| 001 | Scaffold the Bun/Turborepo/Vercel/Neon foundation | P1 | L | - | TODO |
+| 001 | Scaffold the Bun/Turborepo/Vercel/Neon foundation | P1 | L | - | DONE |
 | 002 | Define shared domain, schemas, and database models | P1 | L | 001 | TODO |
 | 003 | Build the Expo app shell, local DB, and design system | P1 | L | 001, 002 | TODO |
 | 004 | Implement auth, transparent onboarding, safety goals, and pricing | P1 | L | 001, 002, 003 | TODO |
