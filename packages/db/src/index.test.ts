@@ -1,10 +1,35 @@
 import { describe, expect, test } from "bun:test";
 import { MIGRATION_ADVISORY_LOCK_ID } from "./migration-lock";
-import { users } from "./schema";
+import {
+  aiScans,
+  deletedRecords,
+  devices,
+  foodItems,
+  foodLogEntries,
+  foodServingUnits,
+  goalProfiles,
+  subscriptionEntitlements,
+  syncCursors,
+  users,
+  weightCheckIns,
+} from "./schema";
 
 describe("@diet-app/db", () => {
   test("defines users table", () => {
     expect(users.email.name).toBe("email");
+  });
+
+  test("defines all MVP tables", () => {
+    expect(devices.userId.name).toBe("user_id");
+    expect(goalProfiles.goalType.name).toBe("goal_type");
+    expect(foodItems.name.name).toBe("name");
+    expect(foodServingUnits.foodItemId.name).toBe("food_item_id");
+    expect(foodLogEntries.nutritionSnapshot.name).toBe("nutrition_snapshot");
+    expect(aiScans.status.name).toBe("status");
+    expect(weightCheckIns.weight.name).toBe("weight");
+    expect(syncCursors.cursor.name).toBe("cursor");
+    expect(deletedRecords.recordId.name).toBe("record_id");
+    expect(subscriptionEntitlements.tier.name).toBe("tier");
   });
 
   test("uses stable advisory lock id", () => {
