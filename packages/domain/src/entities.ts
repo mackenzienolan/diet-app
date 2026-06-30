@@ -49,6 +49,9 @@ export type ActivityLevel = z.infer<typeof activityLevelSchema>;
 export const goalPaceSchema = z.enum(["slow", "moderate", "aggressive"]);
 export type GoalPace = z.infer<typeof goalPaceSchema>;
 
+export const calorieDisplayModeSchema = z.enum(["normal", "weekly", "hidden"]);
+export type CalorieDisplayMode = z.infer<typeof calorieDisplayModeSchema>;
+
 export const goalProfileSchema = z.object({
   id: goalProfileIdSchema,
   userId: userIdSchema,
@@ -59,6 +62,10 @@ export const goalProfileSchema = z.object({
   fatTargetGrams: z.number().nonnegative().optional(),
   activityLevel: activityLevelSchema,
   pace: goalPaceSchema.optional(),
+  awarenessMode: z.boolean().default(false),
+  gentleMode: z.boolean().default(false),
+  calorieDisplayMode: calorieDisplayModeSchema.default("normal"),
+  weightKg: z.number().positive().optional(),
   safetyWarningsAcknowledged: z.boolean().default(false),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
