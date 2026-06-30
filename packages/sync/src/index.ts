@@ -123,3 +123,5 @@ export const SYNC_CONFLICT_RULES: Record<
   weight_check_in: "lww",
   subscription_entitlement: "server_validates",
 };
+
+export * from "./local";
