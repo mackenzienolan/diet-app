@@ -1,6 +1,8 @@
 import { cors } from "hono/cors";
 import { Hono } from "hono";
 import { createAuth, createTestAuth, type AuthInstance } from "./auth/create-auth";
+import { createFoodRoutes } from "./foods/routes";
+import { createFoodStoreFromEnv, createMemoryFoodStore, type FoodStore } from "./foods/store";
 import { createProfileRoutes } from "./profile/routes";
 import {
   createDrizzleProfileStore,
@@ -13,6 +15,7 @@ import { createDb } from "@diet-app/db";
 export type AppDeps = {
   auth: AuthInstance;
   profileStore: ProfileStore;
+  foodStore: FoodStore;
 };
 
 export function createApp(deps?: Partial<AppDeps>) {
@@ -37,6 +40,8 @@ export function createApp(deps?: Partial<AppDeps>) {
       ? createDrizzleProfileStore(createDb(process.env.DATABASE_URL))
       : createMemoryProfileStore());
 
+  const foodStore = deps?.foodStore ?? createFoodStoreFromEnv();
+
   const app = new Hono();
 
   app.use(
@@ -54,6 +59,7 @@ export function createApp(deps?: Partial<AppDeps>) {
   app.on(["POST", "GET", "OPTIONS"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
   app.route("/", createProfileRoutes({ auth, profileStore }));
+  app.route("/", createFoodRoutes({ auth, profileStore, foodStore }));
 
   return app
     .get("/health", (c) => c.json({ ok: true, service: "api" }))
@@ -63,6 +69,6 @@ export function createApp(deps?: Partial<AppDeps>) {
 export const app = createApp();
 export type ApiRoutes = typeof app;
 
-export { createTestAuth, createMemoryProfileStore };
+export { createTestAuth, createMemoryProfileStore, createMemoryFoodStore };
 
 export default app;
