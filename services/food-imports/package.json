@@ -9,7 +9,13 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "bun test"
+    "test": "bun test",
+    "import:usda": "bun run src/cli/import-usda.ts"
+  },
+  "dependencies": {
+    "@diet-app/db": "workspace:*",
+    "@diet-app/domain": "workspace:*",
+    "drizzle-orm": "0.38.4"
   },
   "devDependencies": {
     "@diet-app/config": "workspace:*",
