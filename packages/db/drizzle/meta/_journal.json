@@ -15,6 +15,13 @@
       "when": 1782859297973,
       "tag": "0001_majestic_human_fly",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782900000000,
+      "tag": "0002_auth_onboarding_modes",
+      "breakpoints": true
     }
   ]
 }
