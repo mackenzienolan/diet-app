@@ -11,6 +11,6 @@ describe("@diet-app/domain", () => {
   });
 
   test("exports version", () => {
-    expect(DOMAIN_VERSION).toBe("0.0.0");
+    expect(DOMAIN_VERSION).toBe("0.1.0");
   });
 });
