@@ -1,5 +1,2 @@
-[install]
-peer = true
-
-[install.cache]
-dir = ".bun-cache"
+[test]
+preload = ["./packages/ui/test-setup.ts"]

@@ -1,9 +1,17 @@
-import { Text, View } from "react-native";
+import { Link } from "expo-router";
+import { Button, Input, Text } from "@diet-app/ui";
+import { ScreenShell } from "../../components/ScreenShell";
 
 export default function SignUpScreen() {
   return (
-    <View style={{ flex: 1, padding: 24 }}>
-      <Text style={{ fontSize: 20, fontWeight: "600" }}>Sign up</Text>
-    </View>
+    <ScreenShell>
+      <Text variant="title">Create account</Text>
+      <Text variant="body">Set up your account when auth is ready.</Text>
+      <Input label="Email" placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" />
+      <Input label="Password" placeholder="Choose a password" secureTextEntry />
+      <Link href="/(onboarding)/goal" asChild>
+        <Button label="Continue to onboarding" variant="outline" />
+      </Link>
+    </ScreenShell>
   );
 }
