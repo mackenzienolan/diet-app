@@ -9,7 +9,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgresql://dietapp:dietapp@localhost:5434/dietapp
+      DATABASE_URL: postgresql://dietapp:dietapp@localhost:5432/dietapp
       BETTER_AUTH_SECRET: ci-test-secret
       BETTER_AUTH_URL: http://localhost:3000
     services:
