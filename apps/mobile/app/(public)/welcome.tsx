@@ -1,13 +1,20 @@
 import { Link } from "expo-router";
-import { Text, View } from "react-native";
-import { formatScreenTitle } from "../../lib/format";
+import { Button, Text } from "@diet-app/ui";
+import { ScreenShell } from "../../components/ScreenShell";
 
 export default function WelcomeScreen() {
   return (
-    <View style={{ flex: 1, padding: 24, justifyContent: "center" }}>
-      <Text style={{ fontSize: 24, fontWeight: "600" }}>{formatScreenTitle("Welcome")}</Text>
-      <Link href="/(public)/pricing">Pricing</Link>
-      <Link href="/(auth)/sign-in">Sign in</Link>
-    </View>
+    <ScreenShell>
+      <Text variant="title">Welcome</Text>
+      <Text variant="body">
+        A calm place to track nutrition without pressure. Start when you are ready.
+      </Text>
+      <Link href="/(public)/pricing" asChild>
+        <Button label="View pricing" variant="outline" />
+      </Link>
+      <Link href="/(auth)/sign-in" asChild>
+        <Button label="Sign in" />
+      </Link>
+    </ScreenShell>
   );
 }

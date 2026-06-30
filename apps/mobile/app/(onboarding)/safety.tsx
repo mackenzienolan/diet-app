@@ -1,9 +1,20 @@
-import { Text, View } from "react-native";
+import { Link } from "expo-router";
+import { Button, Card, Text } from "@diet-app/ui";
+import { ScreenShell } from "../../components/ScreenShell";
 
 export default function SafetyScreen() {
   return (
-    <View style={{ flex: 1, padding: 24 }}>
-      <Text style={{ fontSize: 20, fontWeight: "600" }}>Safety screening</Text>
-    </View>
+    <ScreenShell>
+      <Text variant="title">Safety first</Text>
+      <Card variant="muted">
+        <Text variant="body">
+          This app supports healthy tracking. It is not medical advice. If you have concerns about
+          eating or health, please consult a professional.
+        </Text>
+      </Card>
+      <Link href="/(onboarding)/gentle-mode" asChild>
+        <Button label="I understand — continue" />
+      </Link>
+    </ScreenShell>
   );
 }
