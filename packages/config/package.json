@@ -6,7 +6,8 @@
   "exports": {
     "./typescript": "./typescript.json",
     "./eslint": "./eslint.config.js",
-    "./tailwind": "./tailwind.config.ts"
+    "./tailwind": "./tailwind.config.ts",
+    "./design-tokens": "./src/design-tokens.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
