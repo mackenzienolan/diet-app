@@ -1,9 +1,68 @@
+import { cors } from "hono/cors";
 import { Hono } from "hono";
+import { createAuth, createTestAuth, type AuthInstance } from "./auth/create-auth";
+import { createProfileRoutes } from "./profile/routes";
+import {
+  createDrizzleProfileStore,
+  createMemoryProfileStore,
+  createProfileStoreFromEnv,
+  type ProfileStore,
+} from "./profile/store";
+import { createDb } from "@diet-app/db";
 
-export const app = new Hono()
-  .get("/health", (c) => c.json({ ok: true, service: "api" }))
-  .get("/v1/health", (c) => c.json({ ok: true, service: "api", version: "v1" }));
+export type AppDeps = {
+  auth: AuthInstance;
+  profileStore: ProfileStore;
+};
 
+export function createApp(deps?: Partial<AppDeps>) {
+  const auth =
+    deps?.auth ??
+    createAuth({
+      secret: process.env.BETTER_AUTH_SECRET ?? "dev-secret-minimum-32-characters-long",
+      baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3001",
+      database: process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : undefined,
+      memoryDB: process.env.DATABASE_URL
+        ? undefined
+        : { user: [], session: [], account: [], verification: [] },
+      onUserCreated: async (user) => {
+        const store = deps?.profileStore ?? createProfileStoreFromEnv();
+        await store.ensureUserForAuth(user);
+      },
+    });
+
+  const profileStore =
+    deps?.profileStore ??
+    (process.env.DATABASE_URL
+      ? createDrizzleProfileStore(createDb(process.env.DATABASE_URL))
+      : createMemoryProfileStore());
+
+  const app = new Hono();
+
+  app.use(
+    "/api/auth/*",
+    cors({
+      origin: (origin) => origin ?? "*",
+      allowHeaders: ["Content-Type", "Authorization"],
+      allowMethods: ["POST", "GET", "OPTIONS"],
+      exposeHeaders: ["Content-Length", "set-auth-token"],
+      maxAge: 600,
+      credentials: true,
+    }),
+  );
+
+  app.on(["POST", "GET", "OPTIONS"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+
+  app.route("/", createProfileRoutes({ auth, profileStore }));
+
+  return app
+    .get("/health", (c) => c.json({ ok: true, service: "api" }))
+    .get("/v1/health", (c) => c.json({ ok: true, service: "api", version: "v1" }));
+}
+
+export const app = createApp();
 export type ApiRoutes = typeof app;
+
+export { createTestAuth, createMemoryProfileStore };
 
 export default app;

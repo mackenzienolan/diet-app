@@ -50,6 +50,7 @@ export type FoodTrustMetadataJson = {
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
+  authUserId: text("auth_user_id").unique(),
   email: text("email").notNull().unique(),
   displayName: text("display_name"),
   birthYear: integer("birth_year"),
@@ -94,6 +95,10 @@ export const goalProfiles = pgTable(
     fatTargetGrams: numeric("fat_target_grams", { precision: 8, scale: 2 }),
     activityLevel: text("activity_level").notNull(),
     pace: text("pace"),
+    awarenessMode: boolean("awareness_mode").notNull().default(false),
+    gentleMode: boolean("gentle_mode").notNull().default(false),
+    calorieDisplayMode: text("calorie_display_mode").notNull().default("normal"),
+    weightKg: numeric("weight_kg", { precision: 8, scale: 3 }),
     safetyWarningsAcknowledged: boolean("safety_warnings_acknowledged").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

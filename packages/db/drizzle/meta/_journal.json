@@ -15,6 +15,13 @@
       "when": 1782859297973,
       "tag": "0001_majestic_human_fly",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782862646665,
+      "tag": "0002_lying_ezekiel",
+      "breakpoints": true
     }
   ]
 }

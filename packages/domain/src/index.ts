@@ -5,6 +5,8 @@ export * from "./nutrition";
 export * from "./food-trust";
 export * from "./entities";
 export * from "./safety";
+export * from "./onboarding";
+export * from "./pricing";
 export * from "./source-labels";
 
 // Backward-compatible exports for workflow packages (Plan 001).
