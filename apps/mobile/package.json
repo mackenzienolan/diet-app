@@ -12,7 +12,9 @@
     "vercel:check": "tsc --noEmit"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.6.23",
     "@diet-app/analytics": "workspace:*",
+    "@diet-app/api-client": "workspace:*",
     "@diet-app/domain": "workspace:*",
     "@diet-app/sync": "workspace:*",
     "@diet-app/ui": "workspace:*",
@@ -20,6 +22,7 @@
     "expo": "~52.0.23",
     "expo-constants": "~17.0.4",
     "expo-router": "~4.0.15",
+    "expo-secure-store": "^57.0.0",
     "expo-sqlite": "~15.1.2",
     "expo-status-bar": "~2.0.1",
     "react": "18.3.1",
