@@ -1,0 +1,8 @@
+{
+  "extends": "@diet-app/config/typescript",
+  "compilerOptions": {
+    "rootDir": "src",
+    "types": ["bun"]
+  },
+  "include": ["src/**/*.ts"]
+}

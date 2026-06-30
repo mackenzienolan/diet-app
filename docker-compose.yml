@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: dietapp
+      POSTGRES_PASSWORD: dietapp
+      POSTGRES_DB: dietapp
+    volumes:
+      - dietapp_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dietapp -d dietapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  dietapp_pg_data:

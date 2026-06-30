@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://dietapp:dietapp@localhost:5432/dietapp
+      BETTER_AUTH_SECRET: ci-test-secret
+      BETTER_AUTH_URL: http://localhost:3000
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dietapp
+          POSTGRES_PASSWORD: dietapp
+          POSTGRES_DB: dietapp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dietapp -d dietapp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install
+        run: bun install --frozen-lockfile || bun install
+      - name: Generate migrations
+        run: bun run db:generate
+      - name: Migrate
+        run: bun run db:migrate
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Lint
+        run: bun run lint
+      - name: Test
+        run: bun test
+      - name: Vercel check
+        run: bun run vercel:check
