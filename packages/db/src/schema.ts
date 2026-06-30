@@ -115,6 +115,9 @@ export const foodItems = pgTable(
     name: text("name").notNull(),
     brand: text("brand"),
     barcode: text("barcode"),
+    sourceType: text("source_type"),
+    sourceExternalId: text("source_external_id"),
+    searchNameNormalized: text("search_name_normalized"),
     defaultNutrition: jsonb("default_nutrition").$type<NutritionSnapshotJson>().notNull(),
     trustMetadata: jsonb("trust_metadata").$type<FoodTrustMetadataJson>().notNull(),
     searchable: boolean("searchable").notNull().default(false),
@@ -125,10 +128,34 @@ export const foodItems = pgTable(
   (table) => [
     index("food_items_user_id_idx").on(table.userId),
     index("food_items_name_idx").on(table.name),
-    uniqueIndex("food_items_barcode_source_unique_idx")
+    index("food_items_barcode_idx").on(table.barcode),
+    index("food_items_search_name_normalized_idx").on(table.searchNameNormalized),
+    uniqueIndex("food_items_barcode_public_unique_idx")
+      .on(table.barcode)
+      .where(sql`barcode IS NOT NULL AND user_id IS NULL`),
+    uniqueIndex("food_items_barcode_user_unique_idx")
       .on(table.barcode, table.userId)
-      .where(sql`barcode IS NOT NULL`),
+      .where(sql`barcode IS NOT NULL AND user_id IS NOT NULL`),
+    uniqueIndex("food_items_source_external_unique_idx")
+      .on(table.sourceType, table.sourceExternalId)
+      .where(sql`source_external_id IS NOT NULL AND user_id IS NULL`),
   ],
+);
+
+export const foodImportBatches = pgTable(
+  "food_import_batches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sourceType: text("source_type").notNull(),
+    status: text("status").notNull().default("pending"),
+    insertedCount: integer("inserted_count").notNull().default(0),
+    updatedCount: integer("updated_count").notNull().default(0),
+    skippedCount: integer("skipped_count").notNull().default(0),
+    errorMessage: text("error_message"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (table) => [index("food_import_batches_source_type_idx").on(table.sourceType)],
 );
 
 export const foodServingUnits = pgTable(
@@ -284,6 +311,8 @@ export type NewUser = typeof users.$inferInsert;
 export type Device = typeof devices.$inferSelect;
 export type GoalProfile = typeof goalProfiles.$inferSelect;
 export type FoodItem = typeof foodItems.$inferSelect;
+export type FoodImportBatch = typeof foodImportBatches.$inferSelect;
+export type NewFoodImportBatch = typeof foodImportBatches.$inferInsert;
 export type FoodServingUnit = typeof foodServingUnits.$inferSelect;
 export type FoodLogEntry = typeof foodLogEntries.$inferSelect;
 export type AiScan = typeof aiScans.$inferSelect;

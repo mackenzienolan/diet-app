@@ -8,6 +8,7 @@ export * from "./safety";
 export * from "./onboarding";
 export * from "./pricing";
 export * from "./source-labels";
+export * from "./search";
 
 // Backward-compatible exports for workflow packages (Plan 001).
 import { z } from "zod";
