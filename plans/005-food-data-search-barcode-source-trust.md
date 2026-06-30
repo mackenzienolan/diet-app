@@ -11,7 +11,8 @@
 - **Risk**: MED
 - **Depends on**: `plans/001-foundation-monorepo-vercel-neon.md`, `plans/002-domain-schemas-database-models.md`
 - **Category**: data, search, trust
-- **Planned at**: no git repository available, 2026-06-30
+- **Planned at**: fc2ca84, 2026-06-30
+- **Executed at**: worktree `plan005-b2f4da93`, branch `advisor/005-food-data-search-barcode-source-trust`
 
 ## Why This Matters
 
