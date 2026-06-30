@@ -17,6 +17,7 @@
         "@better-auth/expo": "^1.6.23",
         "@diet-app/db": "workspace:*",
         "@diet-app/domain": "workspace:*",
+        "@diet-app/service-food-imports": "workspace:*",
         "@hono/node-server": "^1.13.7",
         "better-auth": "^1.6.23",
         "drizzle-orm": "0.38.4",
@@ -210,6 +211,11 @@
     "services/food-imports": {
       "name": "@diet-app/service-food-imports",
       "version": "0.0.0",
+      "dependencies": {
+        "@diet-app/db": "workspace:*",
+        "@diet-app/domain": "workspace:*",
+        "drizzle-orm": "0.38.4",
+      },
       "devDependencies": {
         "@diet-app/config": "workspace:*",
         "@types/bun": "latest",

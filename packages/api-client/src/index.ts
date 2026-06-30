@@ -38,6 +38,36 @@ export type MeResponse = {
   goalProfile: Record<string, unknown> | null;
 };
 
+export type FoodSearchResult = {
+  id: string;
+  name: string;
+  brand?: string;
+  barcode?: string;
+  sourceType: string;
+  confidence: string;
+  verificationLevel: string;
+  sourceLabel: string;
+  sourceHelpText: string;
+  servingSummary: string;
+  macros: {
+    calories: number;
+    proteinGrams: number;
+    carbohydrateGrams: number;
+    fatGrams: number;
+  };
+};
+
+export type FoodSearchResponse = {
+  query: string;
+  limit: number;
+  results: FoodSearchResult[];
+};
+
+export type BarcodeLookupResponse =
+  | { status: "found"; food: FoodSearchResult; cached: boolean }
+  | { status: "not_found"; barcode: string; canCreatePrivate: true }
+  | { status: "invalid_barcode" };
+
 const SENSITIVE_KEYS = new Set(["password", "token", "authorization", "secret"]);
 
 export function normalizeApiError(status: number, body: unknown): ApiError {
@@ -166,6 +196,58 @@ export function createApiClient(options: ApiClientOptions) {
         throw normalizeApiError(response.status, body);
       }
       return body as { goalProfile: Record<string, unknown> };
+    },
+
+    async searchFoods(query: string, limit = 20): Promise<FoodSearchResponse> {
+      const params = new URLSearchParams({ q: query, limit: String(limit) });
+      const response = await fetchImpl(`${options.baseUrl}/v1/foods/search?${params.toString()}`, {
+        headers: await authHeaders(),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw normalizeApiError(response.status, body);
+      }
+      return body as FoodSearchResponse;
+    },
+
+    async lookupBarcode(barcode: string): Promise<BarcodeLookupResponse> {
+      const response = await fetchImpl(`${options.baseUrl}/v1/foods/barcode/${encodeURIComponent(barcode)}`, {
+        headers: await authHeaders(),
+      });
+      const body = (await response.json().catch(() => null)) as BarcodeLookupResponse;
+      if (response.status === 404 && body && "status" in body && body.status === "not_found") {
+        return body;
+      }
+      if (!response.ok) {
+        throw normalizeApiError(response.status, body);
+      }
+      return body;
+    },
+
+    async createPrivateFood(input: {
+      name: string;
+      brand?: string;
+      barcode?: string;
+      servingQuantity: number;
+      servingUnitName?: string;
+      gramsMultiplier?: number;
+      macros: {
+        calories: number;
+        proteinGrams: number;
+        carbohydrateGrams: number;
+        fatGrams: number;
+      };
+    }) {
+      const response = await fetchImpl(`${options.baseUrl}/v1/foods/private`, {
+        method: "POST",
+        headers: await authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(input),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw normalizeApiError(response.status, body);
+      }
+      return body as { food: FoodSearchResult };
     },
   };
 }
