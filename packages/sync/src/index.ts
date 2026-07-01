@@ -124,4 +124,29 @@ export const SYNC_CONFLICT_RULES: Record<
   subscription_entitlement: "server_validates",
 };
 
+export {
+  resolveFoodLogEntryConflict,
+  shouldRejectStaleUpdate,
+} from "./merge/conflicts";
+export type { ConflictResolution, TimestampedRecord } from "./merge/conflicts";
+
+export { createDiaryRepository, entryToFoodLogEntry } from "./diary/repository";
+export type {
+  CreateFoodLogEntryInput,
+  DiaryDay,
+  DiaryDayEntry,
+  DiaryRepository,
+  DiaryTotals,
+  RecentFood,
+  UpdateFoodLogEntryInput,
+} from "./diary/repository";
+
+export { createSyncService } from "./client/sync-service";
+export type {
+  SyncApiClient,
+  SyncServiceDeps,
+  SyncServiceState,
+  SyncServiceStatus,
+} from "./client/sync-service";
+
 export * from "./local";

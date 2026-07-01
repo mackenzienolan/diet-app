@@ -1,4 +1,5 @@
 export { createLocalStore, createLocalStoreFromDriver, runLocalStoreMigrations } from "./store";
+export type { LocalSchema } from "./store";
 export {
   localFoodLogEntries,
   localFoodItems,
