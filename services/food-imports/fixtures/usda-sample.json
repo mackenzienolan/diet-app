@@ -1,0 +1,28 @@
+[
+  {
+    "fdcId": 171688,
+    "description": "Apple, raw, with skin",
+    "brandOwner": null,
+    "foodNutrients": [
+      { "nutrientId": 1008, "nutrientName": "Energy", "unitName": "KCAL", "value": 52 },
+      { "nutrientId": 1003, "nutrientName": "Protein", "unitName": "G", "value": 0.26 },
+      { "nutrientId": 1005, "nutrientName": "Carbohydrate, by difference", "unitName": "G", "value": 13.81 },
+      { "nutrientId": 1004, "nutrientName": "Total lipid (fat)", "unitName": "G", "value": 0.17 }
+    ],
+    "servingSize": 100,
+    "servingSizeUnit": "g"
+  },
+  {
+    "fdcId": 173410,
+    "description": "Banana, raw",
+    "brandOwner": null,
+    "foodNutrients": [
+      { "nutrientId": 1008, "nutrientName": "Energy", "unitName": "KCAL", "value": 89 },
+      { "nutrientId": 1003, "nutrientName": "Protein", "unitName": "G", "value": 1.09 },
+      { "nutrientId": 1005, "nutrientName": "Carbohydrate, by difference", "unitName": "G", "value": 22.84 },
+      { "nutrientId": 1004, "nutrientName": "Total lipid (fat)", "unitName": "G", "value": 0.33 }
+    ],
+    "servingSize": 100,
+    "servingSizeUnit": "g"
+  }
+]

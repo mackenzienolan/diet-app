@@ -52,3 +52,9 @@ export const ALL_FOOD_SOURCE_TYPES = foodSourceTypeSchema.options;
 export function getSourceLabel(sourceType: FoodSourceType): SourceLabel {
   return FOOD_SOURCE_LABELS[sourceType];
 }
+
+/** User-facing attribution required wherever imported public food data is shown. */
+export const FOOD_SOURCE_ATTRIBUTION_LINES = [
+  "USDA FoodData Central — public domain U.S. government data.",
+  "Open Food Facts — ODbL crowdsourced product database.",
+] as const;

@@ -1,13 +1,8 @@
-export type FoodImportRecord = {
-  source: "usda" | "open-food-facts";
-  externalId: string;
-  name: string;
-};
-
-export function mapUsdaRecord(raw: Record<string, unknown>): FoodImportRecord {
-  return {
-    source: "usda",
-    externalId: String(raw.fdcId ?? "unknown"),
-    name: String(raw.description ?? "Unknown food"),
-  };
-}
+export type { FoodImportRecord } from "./legacy";
+export { mapUsdaRecordLegacy as mapUsdaRecord } from "./usda/mapper";
+export { mapUsdaRecord as mapUsdaFixtureRecord } from "./usda/mapper";
+export { mapOffProduct, lookupOffProduct } from "./off/lookup";
+export type { OffProductPayload, OffLookupResult } from "./off/lookup";
+export { importUsdaFixture, runImportBatch } from "./importer";
+export { createImportServices, createDrizzleFoodUpsertStore } from "./db-store";
+export type { ImportableFoodRecord, ImportBatchResult } from "./types";
