@@ -12,7 +12,11 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@diet-app/domain": "workspace:*"
+    "@diet-app/domain": "workspace:*",
+    "@openrouter/ai-sdk-provider": "^2.10.0",
+    "@vercel/blob": "^2.5.0",
+    "ai": "^7.0.14",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@diet-app/config": "workspace:*",
