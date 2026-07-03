@@ -11,7 +11,8 @@
 - **Risk**: HIGH
 - **Depends on**: `plans/002-domain-schemas-database-models.md`, `plans/003-mobile-shell-local-db-design-system.md`, `plans/004-auth-onboarding-pricing-safety-goals.md`, `plans/005-food-data-search-barcode-source-trust.md`
 - **Category**: mobile, sync, core-feature
-- **Planned at**: no git repository available, 2026-06-30
+- **Planned at**: 2fd8c82, 2026-06-30
+- **Executed at**: worktree `plan006-9e399398`, branch `advisor/006-diary-logging-local-first-sync`
 
 ## Why This Matters
 
