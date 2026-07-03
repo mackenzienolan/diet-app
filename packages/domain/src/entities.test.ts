@@ -116,10 +116,18 @@ describe("core domain schemas", () => {
       id: aiScanId("550e8400-e29b-41d4-a716-446655440050"),
       userId: user,
       status: "completed",
-      detectedDraftItems: [{ name: "Salad", confidence: "medium" }],
+      detectedDraftItems: [
+        {
+          name: "Salad",
+          estimatedQuantity: 1,
+          estimatedServingUnit: "bowl",
+          estimatedMacros: nutritionSnapshot.macros,
+          confidence: "medium",
+        },
+      ],
       finalLogEntryIds: [foodLogEntryId("550e8400-e29b-41d4-a716-446655440040")],
-      provider: "openai",
-      model: "gpt-4o",
+      provider: "openrouter",
+      model: "google/gemini-2.0-flash-001",
       createdAt: now,
       updatedAt: now,
     });

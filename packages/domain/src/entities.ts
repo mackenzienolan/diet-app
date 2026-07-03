@@ -132,37 +132,35 @@ export const foodLogEntrySchema = z.object({
 });
 export type FoodLogEntry = z.infer<typeof foodLogEntrySchema>;
 
-export const aiScanStatusSchema = z.enum([
-  "pending",
-  "processing",
-  "completed",
-  "failed",
-  "cancelled",
-]);
-export type AiScanStatus = z.infer<typeof aiScanStatusSchema>;
+import {
+  aiDetectedFoodDraftSchema,
+  aiScanCostMetadataSchema,
+  aiScanStatusSchema,
+  type AiDetectedFoodDraft,
+  type AiScanCostMetadata,
+  type AiScanStatus,
+} from "./ai-scan";
 
-export const aiScanDraftItemSchema = z.object({
-  name: z.string().min(1),
-  estimatedQuantity: z.number().positive().optional(),
-  estimatedCalories: z.number().nonnegative().optional(),
-  confidence: z.enum(["high", "medium", "low", "unknown"]),
-});
-export type AiScanDraftItem = z.infer<typeof aiScanDraftItemSchema>;
+export { aiScanStatusSchema, type AiScanStatus };
+export const aiScanDraftItemSchema = aiDetectedFoodDraftSchema;
+export type AiScanDraftItem = AiDetectedFoodDraft;
 
 export const aiScanSchema = z.object({
   id: aiScanIdSchema,
   userId: userIdSchema,
   status: aiScanStatusSchema,
   imageUrl: z.string().url().optional(),
-  detectedDraftItems: z.array(aiScanDraftItemSchema).default([]),
+  detectedDraftItems: z.array(aiDetectedFoodDraftSchema).default([]),
   finalLogEntryIds: z.array(foodLogEntryIdSchema).default([]),
   provider: z.string().optional(),
   model: z.string().optional(),
   estimatedCostUsd: z.number().nonnegative().optional(),
+  costMetadata: aiScanCostMetadataSchema.optional(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
 });
 export type AiScan = z.infer<typeof aiScanSchema>;
+export type { AiScanCostMetadata };
 
 export const weightUnitSchema = z.enum(["kg", "lb"]);
 export type WeightUnit = z.infer<typeof weightUnitSchema>;
