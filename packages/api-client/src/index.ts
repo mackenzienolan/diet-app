@@ -249,6 +249,59 @@ export function createApiClient(options: ApiClientOptions) {
       }
       return body as { food: FoodSearchResult };
     },
+
+    async pushSyncChanges(input: {
+      deviceId: string;
+      mutations: Array<{
+        entityName: string;
+        recordId: string;
+        payload: Record<string, unknown>;
+        updatedAt: string;
+        deletedAt?: string | null;
+        clientRevision?: number;
+      }>;
+    }) {
+      const response = await fetchImpl(`${options.baseUrl}/v1/sync/push`, {
+        method: "POST",
+        headers: await authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(input),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw normalizeApiError(response.status, body);
+      }
+      return body as {
+        accepted: string[];
+        conflicts: Array<{ recordId: string; message: string }>;
+        serverTime: string;
+      };
+    },
+
+    async pullSyncChanges(since: string | null, limit = 100) {
+      const params = new URLSearchParams({ limit: String(limit) });
+      if (since) {
+        params.set("since", since);
+      }
+      const response = await fetchImpl(`${options.baseUrl}/v1/sync/pull?${params.toString()}`, {
+        headers: await authHeaders(),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw normalizeApiError(response.status, body);
+      }
+      return body as {
+        changes: Array<{
+          entityName: string;
+          recordId: string;
+          payload: Record<string, unknown>;
+          updatedAt: string;
+          deletedAt?: string | null;
+        }>;
+        deletions: Array<{ entityName: string; recordId: string; deletedAt: string }>;
+        cursor: string;
+        hasMore: boolean;
+      };
+    },
   };
 }
 

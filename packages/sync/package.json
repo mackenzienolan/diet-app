@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./local": "./src/local/index.ts"
+    "./local": "./src/local/index.ts",
+    "./diary": "./src/diary/repository.ts",
+    "./client": "./src/client/sync-service.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -13,6 +15,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@diet-app/domain": "workspace:*",
     "drizzle-orm": "^0.38.3",
     "zod": "^3.24.1"
   },

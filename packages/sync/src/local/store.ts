@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import type { ClientMutationEnvelope, SyncableEntityName } from "../index";
 import {
@@ -31,7 +31,7 @@ export function runLocalStoreMigrations(db: BunSQLiteDatabase<LocalSchema>): voi
       logged_at TEXT NOT NULL,
       meal_group TEXT NOT NULL,
       source TEXT NOT NULL,
-      quantity INTEGER NOT NULL,
+      quantity REAL NOT NULL,
       serving_unit_id TEXT NOT NULL,
       nutrition_snapshot_json TEXT NOT NULL,
       trust_metadata_json TEXT NOT NULL,
@@ -112,6 +112,25 @@ export function createLocalStore(db: BunSQLiteDatabase<LocalSchema>): LocalStore
       .onConflictDoUpdate({ target: localStoreMeta.key, set: { value } });
   }
 
+  function mapFoodLogRow(row: (typeof localFoodLogEntries.$inferSelect)): LocalFoodLogEntry {
+    return {
+      id: row.id,
+      userId: row.userId,
+      foodItemId: row.foodItemId ?? undefined,
+      localDate: row.localDate,
+      loggedAt: row.loggedAt,
+      mealGroup: row.mealGroup,
+      source: row.source,
+      quantity: row.quantity,
+      servingUnitId: row.servingUnitId,
+      nutritionSnapshot: JSON.parse(row.nutritionSnapshotJson) as Record<string, unknown>,
+      trustMetadata: JSON.parse(row.trustMetadataJson) as Record<string, unknown>,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      deletedAt: row.deletedAt,
+    };
+  }
+
   return {
     async initializeLocalStore(userId: string, deviceId: string) {
       runLocalStoreMigrations(db);
@@ -163,6 +182,19 @@ export function createLocalStore(db: BunSQLiteDatabase<LocalSchema>): LocalStore
         });
     },
 
+    async getFoodLogEntry(id: string) {
+      if (!activeUserId) {
+        throw new Error("Local store not initialized");
+      }
+
+      const rows = await db
+        .select()
+        .from(localFoodLogEntries)
+        .where(and(eq(localFoodLogEntries.id, id), eq(localFoodLogEntries.userId, activeUserId)));
+      const row = rows[0];
+      return row ? mapFoodLogRow(row) : null;
+    },
+
     async listFoodLogEntriesForDate(date: string) {
       if (!activeUserId) {
         throw new Error("Local store not initialized");
@@ -171,28 +203,32 @@ export function createLocalStore(db: BunSQLiteDatabase<LocalSchema>): LocalStore
       const rows = await db
         .select()
         .from(localFoodLogEntries)
-        .where(eq(localFoodLogEntries.userId, activeUserId));
-
-      return rows
-        .filter((row) => row.localDate === date && !row.deletedAt)
-        .map(
-          (row): LocalFoodLogEntry => ({
-            id: row.id,
-            userId: row.userId,
-            foodItemId: row.foodItemId ?? undefined,
-            localDate: row.localDate,
-            loggedAt: row.loggedAt,
-            mealGroup: row.mealGroup,
-            source: row.source,
-            quantity: row.quantity,
-            servingUnitId: row.servingUnitId,
-            nutritionSnapshot: JSON.parse(row.nutritionSnapshotJson) as Record<string, unknown>,
-            trustMetadata: JSON.parse(row.trustMetadataJson) as Record<string, unknown>,
-            createdAt: row.createdAt,
-            updatedAt: row.updatedAt,
-            deletedAt: row.deletedAt,
-          }),
+        .where(
+          and(
+            eq(localFoodLogEntries.userId, activeUserId),
+            eq(localFoodLogEntries.localDate, date),
+            isNull(localFoodLogEntries.deletedAt),
+          ),
         );
+
+      return rows.map((row) => mapFoodLogRow(row));
+    },
+
+    async listRecentFoodLogEntries(limit: number) {
+      if (!activeUserId) {
+        throw new Error("Local store not initialized");
+      }
+
+      const rows = await db
+        .select()
+        .from(localFoodLogEntries)
+        .where(
+          and(eq(localFoodLogEntries.userId, activeUserId), isNull(localFoodLogEntries.deletedAt)),
+        )
+        .orderBy(desc(localFoodLogEntries.loggedAt))
+        .limit(limit);
+
+      return rows.map((row) => mapFoodLogRow(row));
     },
 
     async enqueuePendingMutation(mutation: ClientMutationEnvelope) {
@@ -248,12 +284,31 @@ export function createLocalStore(db: BunSQLiteDatabase<LocalSchema>): LocalStore
         .where(eq(pendingMutations.id, mutationId));
     },
 
+    async getSyncCursor(entity: SyncableEntityName) {
+      const rows = await db.select().from(syncState).where(eq(syncState.entity, entity));
+      return rows[0]?.cursor ?? null;
+    },
+
     async setSyncCursor(entity: SyncableEntityName, cursor: string | null) {
       const now = new Date().toISOString();
       await db
         .insert(syncState)
         .values({ entity, cursor, updatedAt: now })
         .onConflictDoUpdate({ target: syncState.entity, set: { cursor, updatedAt: now } });
+    },
+
+    async recordDeletedRecord(
+      entityName: SyncableEntityName,
+      recordId: string,
+      deletedAt: string,
+    ) {
+      const id = randomUUID();
+      await db.insert(deletedRecords).values({
+        id,
+        entityName,
+        recordId,
+        deletedAt,
+      });
     },
 
     async wipeLocalStore() {

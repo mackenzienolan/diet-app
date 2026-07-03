@@ -33,12 +33,20 @@ export type LocalStoreDriver = {
 export type LocalStore = {
   initializeLocalStore(userId: string, deviceId: string): Promise<void>;
   insertOrUpdateFoodLogEntry(entry: LocalFoodLogEntry): Promise<void>;
+  getFoodLogEntry(id: string): Promise<LocalFoodLogEntry | null>;
   listFoodLogEntriesForDate(date: string): Promise<LocalFoodLogEntry[]>;
+  listRecentFoodLogEntries(limit: number): Promise<LocalFoodLogEntry[]>;
   enqueuePendingMutation(mutation: ClientMutationEnvelope): Promise<string>;
   listPendingMutations(): Promise<PendingMutationRecord[]>;
   markMutationSynced(mutationId: string): Promise<void>;
   markMutationFailed(mutationId: string, error: string): Promise<void>;
+  getSyncCursor(entity: SyncableEntityName): Promise<string | null>;
   setSyncCursor(entity: SyncableEntityName, cursor: string | null): Promise<void>;
+  recordDeletedRecord(
+    entityName: SyncableEntityName,
+    recordId: string,
+    deletedAt: string,
+  ): Promise<void>;
   wipeLocalStore(): Promise<void>;
 };
 

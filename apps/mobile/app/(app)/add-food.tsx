@@ -1,18 +1,29 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Link } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import type { FoodSearchResponse, FoodSearchResult } from "@diet-app/api-client";
+import { AnalyticsEvents, trackFoodLogEvent } from "@diet-app/analytics";
 import { Button, ConfidenceBadge, Input, SourceBadge, Text } from "@diet-app/ui";
-import type { ConfidenceLabel, FoodSourceType } from "@diet-app/domain";
+import type { ConfidenceLabel, FoodSourceType, MealGroup } from "@diet-app/domain";
 import { apiClient } from "../../lib/api-client";
 import { useDebouncedValue } from "../../lib/use-debounced-search";
 import { ScreenShell } from "../../components/ScreenShell";
+import { localDateString } from "../../lib/food-log-helpers";
 
-function FoodResultRow({ item }: { item: FoodSearchResult }) {
+function FoodResultRow({
+  item,
+  onSelect,
+}: {
+  item: FoodSearchResult;
+  onSelect: (food: FoodSearchResult) => void;
+}) {
   return (
     <View accessibilityRole="button" style={{ gap: 8, paddingVertical: 12 }}>
-      <Text variant="body">{item.name}</Text>
-      {item.brand ? <Text variant="caption">{item.brand}</Text> : null}
+      <Button
+        label={`${item.name}${item.brand ? ` · ${item.brand}` : ""}`}
+        variant="ghost"
+        onPress={() => onSelect(item)}
+      />
       <Text variant="caption">
         {item.servingSummary} · {Math.round(item.macros.calories)} cal
       </Text>
@@ -25,6 +36,10 @@ function FoodResultRow({ item }: { item: FoodSearchResult }) {
 }
 
 export default function AddFoodScreen() {
+  const params = useLocalSearchParams<{ mealGroup?: string; date?: string }>();
+  const mealGroup = (params.mealGroup ?? "snack") as MealGroup;
+  const date = params.date ?? localDateString();
+
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query, 350);
   const [results, setResults] = useState<FoodSearchResult[]>([]);
@@ -40,6 +55,8 @@ export default function AddFoodScreen() {
 
     let cancelled = false;
     setLoading(true);
+    trackFoodLogEvent(AnalyticsEvents.FOOD_LOG_STARTED, { sourceType: "search" });
+
     apiClient
       .searchFoods(debouncedQuery.trim())
       .then((response: FoodSearchResponse) => {
@@ -63,6 +80,18 @@ export default function AddFoodScreen() {
     };
   }, [debouncedQuery]);
 
+  function selectFood(food: FoodSearchResult) {
+    router.push({
+      pathname: "/(app)/log-food",
+      params: {
+        foodJson: JSON.stringify(food),
+        source: "search",
+        mealGroup,
+        date,
+      },
+    });
+  }
+
   return (
     <ScreenShell>
       <Text variant="title">Add food</Text>
@@ -76,9 +105,9 @@ export default function AddFoodScreen() {
       {loading ? <Text variant="caption">Searching…</Text> : null}
       {error ? <Text variant="caption">{error}</Text> : null}
       {results.map((item) => (
-        <FoodResultRow key={item.id} item={item} />
+        <FoodResultRow key={item.id} item={item} onSelect={selectFood} />
       ))}
-      <Link href="/(app)/scan" asChild>
+      <Link href={{ pathname: "/(app)/scan", params: { mealGroup, date } }} asChild>
         <Button label="Scan barcode" variant="outline" />
       </Link>
       <Link href="/(app)/diary" asChild>

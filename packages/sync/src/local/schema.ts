@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const localFoodLogEntries = sqliteTable(
   "local_food_log_entries",
@@ -11,7 +11,7 @@ export const localFoodLogEntries = sqliteTable(
     loggedAt: text("logged_at").notNull(),
     mealGroup: text("meal_group").notNull(),
     source: text("source").notNull(),
-    quantity: integer("quantity").notNull(),
+    quantity: real("quantity").notNull(),
     servingUnitId: text("serving_unit_id").notNull(),
     nutritionSnapshotJson: text("nutrition_snapshot_json").notNull(),
     trustMetadataJson: text("trust_metadata_json").notNull(),
@@ -82,7 +82,7 @@ export const LOCAL_STORE_MIGRATION = sql`
     logged_at TEXT NOT NULL,
     meal_group TEXT NOT NULL,
     source TEXT NOT NULL,
-    quantity INTEGER NOT NULL,
+    quantity REAL NOT NULL,
     serving_unit_id TEXT NOT NULL,
     nutrition_snapshot_json TEXT NOT NULL,
     trust_metadata_json TEXT NOT NULL,

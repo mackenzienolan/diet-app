@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Link, router } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import type { FoodSearchResult } from "@diet-app/api-client";
 import {
   Button,
@@ -13,6 +13,7 @@ import { apiClient } from "../../lib/api-client";
 import { ScreenShell } from "../../components/ScreenShell";
 
 export default function ScanScreen() {
+  const params = useLocalSearchParams<{ mealGroup?: string; date?: string }>();
   const [barcode, setBarcode] = useState("");
   const [result, setResult] = useState<FoodSearchResult | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -39,6 +40,19 @@ export default function ScanScreen() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function useFood() {
+    if (!result) return;
+    router.push({
+      pathname: "/(app)/log-food",
+      params: {
+        foodJson: JSON.stringify(result),
+        source: "barcode",
+        mealGroup: params.mealGroup ?? "snack",
+        date: params.date,
+      },
+    });
   }
 
   return (
@@ -69,7 +83,7 @@ export default function ScanScreen() {
             sourceType={result.sourceType as FoodSourceType}
             confidence={result.confidence as ConfidenceLabel}
           />
-          <Button label="Use this food (placeholder)" variant="outline" onPress={() => router.push("/(app)/diary")} />
+          <Button label="Use this food" variant="outline" onPress={useFood} />
         </View>
       ) : null}
 
