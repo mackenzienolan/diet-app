@@ -9,6 +9,7 @@ import {
   loadOnboardingDraft,
   saveOnboardingDraft,
 } from "../../lib/onboarding-draft";
+import { fetchFeatureFlags, getCachedFeatureFlags } from "../../lib/feature-flags";
 import { ScreenShell } from "../../components/ScreenShell";
 
 const DISPLAY_MODES: Array<{ mode: CalorieDisplayMode; title: string; subtitle: string }> = [
@@ -25,6 +26,16 @@ const DISPLAY_MODES: Array<{ mode: CalorieDisplayMode; title: string; subtitle: 
   },
 ];
 
+function gentlePromptCopy(variant: string): string {
+  if (variant === "soft") {
+    return "Optional: soften how calorie information appears. You can change this later.";
+  }
+  if (variant === "explicit") {
+    return "Gentle mode hides daily calorie pressure and focuses on protein and consistency.";
+  }
+  return "Choose how calorie information appears. You can change this later in settings.";
+}
+
 export default function GentleModeScreen() {
   const router = useRouter();
   const [gentleMode, setGentleMode] = useState(true);
@@ -32,6 +43,9 @@ export default function GentleModeScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [promptVariant, setPromptVariant] = useState(
+    getCachedFeatureFlags().gentleModePromptVariant,
+  );
 
   useEffect(() => {
     loadOnboardingDraft().then((draft) => {
@@ -42,12 +56,17 @@ export default function GentleModeScreen() {
         setCalorieDisplayMode(draft.calorieDisplayMode);
       }
     });
+    void fetchFeatureFlags().then((flags) => setPromptVariant(flags.gentleModePromptVariant));
   }, []);
 
   async function handleFinish() {
     setError(null);
     setLoading(true);
-    trackEvent(AnalyticsEvents.GENTLE_MODE_SELECTED, { gentleMode, calorieDisplayMode });
+    trackEvent(AnalyticsEvents.GENTLE_MODE_SELECTED, {
+      gentleMode,
+      calorieDisplayMode,
+      gentleModePromptVariant: promptVariant,
+    });
 
     const draft = await loadOnboardingDraft();
     if (!draft?.goalType) {
@@ -98,9 +117,7 @@ export default function GentleModeScreen() {
     <ScreenShell>
       <Text variant="title">Gentle mode</Text>
       <GentleModeNotice />
-      <Text variant="body">
-        Choose how calorie information appears. You can change this later in settings.
-      </Text>
+      <Text variant="body">{gentlePromptCopy(promptVariant)}</Text>
       <Card variant="muted">
         <ListRow
           title="Enable gentle mode"

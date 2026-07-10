@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Link, router, useLocalSearchParams } from "expo-router";
 import type { FoodSearchResult } from "@diet-app/api-client";
+import { AnalyticsEvents, trackEvent } from "@diet-app/analytics";
 import {
   Button,
   Input,
@@ -10,6 +11,7 @@ import {
 } from "@diet-app/ui";
 import type { ConfidenceLabel, FoodSourceType } from "@diet-app/domain";
 import { apiClient } from "../../lib/api-client";
+import { fetchFeatureFlags, getCachedFeatureFlags } from "../../lib/feature-flags";
 import { ScreenShell } from "../../components/ScreenShell";
 
 export default function ScanScreen() {
@@ -19,6 +21,11 @@ export default function ScanScreen() {
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [aiEnabled, setAiEnabled] = useState(getCachedFeatureFlags().aiPhotoLoggingEnabled);
+
+  useEffect(() => {
+    void fetchFeatureFlags().then((flags) => setAiEnabled(flags.aiPhotoLoggingEnabled));
+  }, []);
 
   async function lookupBarcode() {
     setLoading(true);
@@ -30,8 +37,10 @@ export default function ScanScreen() {
       const response = await apiClient.lookupBarcode(barcode.trim());
       if (response.status === "found") {
         setResult(response.food);
+        trackEvent(AnalyticsEvents.BARCODE_LOOKUP_SUCCEEDED, { sourceType: "open_food_facts" });
       } else if (response.status === "not_found") {
         setNotFound(true);
+        trackEvent(AnalyticsEvents.BARCODE_LOOKUP_NOT_FOUND, { sourceType: "open_food_facts" });
       } else {
         setError("That barcode does not look valid.");
       }
@@ -58,9 +67,13 @@ export default function ScanScreen() {
   return (
     <ScreenShell>
       <Text variant="title">Scan food</Text>
-      <Link href="/(app)/photo-scan" asChild>
-        <Button label="Photo log (AI estimate)" variant="outline" />
-      </Link>
+      {aiEnabled ? (
+        <Link href="/(app)/photo-scan" asChild>
+          <Button label="Photo log (AI estimate)" variant="outline" />
+        </Link>
+      ) : (
+        <Text variant="caption">AI photo logging is currently unavailable.</Text>
+      )}
       <Text variant="body">
         Enter a barcode to look up crowdsourced product data.
       </Text>

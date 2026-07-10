@@ -14,6 +14,7 @@ import {
   MEAL_GROUPS,
   mealGroupLabel,
 } from "../../lib/food-log-helpers";
+import { markFoodLoggedForTrustMetrics } from "../../lib/trust-metrics";
 import { ScreenShell } from "../../components/ScreenShell";
 
 export default function LogFoodScreen() {
@@ -86,6 +87,14 @@ export default function LogFoodScreen() {
         confidenceLabel: selectedFood.confidence,
       });
       trackFoodLogEvent(savedEvent, { sourceType: selectedFood.sourceType, mealGroup });
+
+      const { isFirst } = await markFoodLoggedForTrustMetrics();
+      if (isFirst) {
+        trackFoodLogEvent(AnalyticsEvents.FIRST_FOOD_LOGGED, {
+          sourceType: selectedFood.sourceType,
+          mealGroup,
+        });
+      }
 
       await afterDiaryMutation(profile.user.id, { offline });
       router.replace("/(app)/diary");

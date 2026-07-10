@@ -13,6 +13,7 @@ import {
   MEAL_GROUPS,
   mealGroupLabel,
 } from "../../lib/food-log-helpers";
+import { markFoodLoggedForTrustMetrics } from "../../lib/trust-metrics";
 import { ScreenShell } from "../../components/ScreenShell";
 
 export default function QuickAddScreen() {
@@ -67,6 +68,14 @@ export default function QuickAddScreen() {
         confidenceLabel: "unknown",
       });
       trackFoodLogEvent(AnalyticsEvents.MANUAL_QUICK_ADD_SAVED, { mealGroup });
+
+      const { isFirst } = await markFoodLoggedForTrustMetrics();
+      if (isFirst) {
+        trackFoodLogEvent(AnalyticsEvents.FIRST_FOOD_LOGGED, {
+          sourceType: "manual_quick_add",
+          mealGroup,
+        });
+      }
 
       await afterDiaryMutation(profile.user.id);
       router.replace("/(app)/diary");
