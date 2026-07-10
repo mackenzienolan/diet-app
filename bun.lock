@@ -15,6 +15,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@better-auth/expo": "^1.6.23",
+        "@diet-app/analytics": "workspace:*",
         "@diet-app/db": "workspace:*",
         "@diet-app/domain": "workspace:*",
         "@diet-app/service-ai": "workspace:*",
@@ -90,6 +91,9 @@
     "packages/analytics": {
       "name": "@diet-app/analytics",
       "version": "0.0.0",
+      "dependencies": {
+        "zod": "^3.24.1",
+      },
       "devDependencies": {
         "@diet-app/config": "workspace:*",
         "@types/bun": "latest",

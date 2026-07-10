@@ -20,6 +20,7 @@ export const progressGoalsSchema = z.object({
   gentleMode: z.boolean().default(false),
   calorieDisplayMode: calorieDisplayModeSchema.default("normal"),
 });
+export type ProgressGoalsInput = z.input<typeof progressGoalsSchema>;
 export type ProgressGoals = z.infer<typeof progressGoalsSchema>;
 
 export type GoalComparisonTone = "near" | "below" | "above" | "unavailable" | "hidden";
@@ -171,7 +172,7 @@ function buildCopy(input: {
  */
 export function summarizeWeeklyProgress(
   days: DayMacroTotals[],
-  goals: ProgressGoals,
+  goals: ProgressGoalsInput,
   anchorDate: string,
 ): WeeklyProgressSummary {
   const parsedGoals = progressGoalsSchema.parse(goals);
