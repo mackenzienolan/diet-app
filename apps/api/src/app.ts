@@ -18,6 +18,7 @@ import {
 } from "./profile/store";
 import { createAiScanRoutes } from "./ai-scans/routes";
 import { createAiScanStoreFromEnv, createMemoryAiScanStore, type AiScanStore } from "./ai-scans/store";
+import { createFeatureFlagRoutes } from "./feature-flags/routes";
 import type { MealPhotoProvider } from "@diet-app/service-ai";
 import { createDb } from "@diet-app/db";
 
@@ -87,6 +88,7 @@ export function createApp(deps?: Partial<AppDeps>) {
       processInline: deps?.aiScanProcessInline,
     }),
   );
+  app.route("/", createFeatureFlagRoutes({ auth }));
 
   return app
     .get("/health", (c) => c.json({ ok: true, service: "api" }))

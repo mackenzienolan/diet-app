@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@better-auth/expo": "^1.6.23",
+    "@diet-app/analytics": "workspace:*",
     "@diet-app/db": "workspace:*",
     "@diet-app/domain": "workspace:*",
     "@diet-app/service-ai": "workspace:*",

@@ -141,6 +141,13 @@ export type {
   UpdateFoodLogEntryInput,
 } from "./diary/repository";
 
+export { createWeightCheckInRepository } from "./weight/repository";
+export type {
+  CreateWeightCheckInInput,
+  UpdateWeightCheckInInput,
+  WeightCheckInRepository,
+} from "./weight/repository";
+
 export { createSyncService } from "./client/sync-service";
 export type {
   SyncApiClient,

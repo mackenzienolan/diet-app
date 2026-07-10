@@ -10,6 +10,7 @@ export * from "./pricing";
 export * from "./source-labels";
 export * from "./search";
 export * from "./ai-scan";
+export * from "./progress";
 
 // Backward-compatible exports for workflow packages (Plan 001).
 import { z } from "zod";

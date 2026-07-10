@@ -17,6 +17,18 @@ export type LocalFoodLogEntry = {
   deletedAt?: string | null;
 };
 
+export type LocalWeightCheckIn = {
+  id: string;
+  userId: string;
+  localDate: string;
+  weight: number;
+  unit: "kg" | "lb";
+  source: "manual" | "health_kit" | "google_fit";
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string | null;
+};
+
 export type PendingMutationRecord = ClientMutationEnvelope & {
   id: string;
   status: "pending" | "synced" | "failed";
@@ -36,6 +48,10 @@ export type LocalStore = {
   getFoodLogEntry(id: string): Promise<LocalFoodLogEntry | null>;
   listFoodLogEntriesForDate(date: string): Promise<LocalFoodLogEntry[]>;
   listRecentFoodLogEntries(limit: number): Promise<LocalFoodLogEntry[]>;
+  listFoodLogEntriesInRange(startDate: string, endDate: string): Promise<LocalFoodLogEntry[]>;
+  insertOrUpdateWeightCheckIn(entry: LocalWeightCheckIn): Promise<void>;
+  getWeightCheckIn(id: string): Promise<LocalWeightCheckIn | null>;
+  listWeightCheckIns(): Promise<LocalWeightCheckIn[]>;
   enqueuePendingMutation(mutation: ClientMutationEnvelope): Promise<string>;
   listPendingMutations(): Promise<PendingMutationRecord[]>;
   markMutationSynced(mutationId: string): Promise<void>;

@@ -13,6 +13,7 @@ export type {
   LocalFoodLogEntry,
   LocalStore,
   LocalStoreDriver,
+  LocalWeightCheckIn,
   PendingMutationRecord,
 } from "./types";
 export { LOCAL_STORE_ENCRYPTION_NOTE } from "./types";
