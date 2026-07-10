@@ -63,8 +63,8 @@ Deferred from MVP:
 | 004 | Implement auth, transparent onboarding, safety goals, and pricing | P1 | L | 001, 002, 003 | DONE |
 | 005 | Implement food data imports, search, barcode lookup, and source trust | P1 | L | 001, 002 | DONE |
 | 006 | Implement diary logging, local-first sync, and offline reliability | P1 | L | 002, 003, 004, 005 | DONE |
-| 007 | Implement AI photo logging with confidence and cost controls | P1 | L | 002, 003, 005, 006 | TODO |
-| 008 | Implement weekly progress, trust analytics, and feature flags | P1 | M | 004, 006, 007 | TODO |
+| 007 | Implement AI photo logging with confidence and cost controls | P1 | L | 002, 003, 005, 006 | DONE |
+| 008 | Implement weekly progress, trust analytics, and feature flags | P1 | M | 004, 006, 007 | DONE |
 | 009 | Implement admin web, export/delete flows, and privacy operations | P1 | L | 001, 002, 004, 006, 007 | TODO |
 | 010 | Harden beta release, QA, observability, billing readiness, and cost budget | P1 | L | 001-009 | TODO |
 
