@@ -58,9 +58,11 @@ export default function ScanScreen() {
   return (
     <ScreenShell>
       <Text variant="title">Scan food</Text>
+      <Link href="/(app)/photo-scan" asChild>
+        <Button label="Photo log (AI estimate)" variant="outline" />
+      </Link>
       <Text variant="body">
-        Enter a barcode to look up crowdsourced product data. Camera scanning can be enabled in a
-        future release.
+        Enter a barcode to look up crowdsourced product data.
       </Text>
       <Input
         label="Barcode"

@@ -16,6 +16,9 @@ import {
   createProfileStoreFromEnv,
   type ProfileStore,
 } from "./profile/store";
+import { createAiScanRoutes } from "./ai-scans/routes";
+import { createAiScanStoreFromEnv, createMemoryAiScanStore, type AiScanStore } from "./ai-scans/store";
+import type { MealPhotoProvider } from "@diet-app/service-ai";
 import { createDb } from "@diet-app/db";
 
 export type AppDeps = {
@@ -23,6 +26,9 @@ export type AppDeps = {
   profileStore: ProfileStore;
   foodStore: FoodStore;
   syncStore: SyncStore;
+  aiScanStore?: AiScanStore;
+  aiScanProvider?: MealPhotoProvider;
+  aiScanProcessInline?: boolean;
 };
 
 export function createApp(deps?: Partial<AppDeps>) {
@@ -49,6 +55,7 @@ export function createApp(deps?: Partial<AppDeps>) {
 
   const foodStore = deps?.foodStore ?? createFoodStoreFromEnv();
   const syncStore = deps?.syncStore ?? createSyncStoreFromEnv();
+  const aiScanStore = deps?.aiScanStore ?? createAiScanStoreFromEnv();
 
   const app = new Hono();
 
@@ -69,6 +76,17 @@ export function createApp(deps?: Partial<AppDeps>) {
   app.route("/", createProfileRoutes({ auth, profileStore }));
   app.route("/", createFoodRoutes({ auth, profileStore, foodStore }));
   app.route("/", createSyncRoutes({ auth, profileStore, syncStore }));
+  app.route(
+    "/",
+    createAiScanRoutes({
+      auth,
+      profileStore,
+      aiScanStore,
+      foodStore,
+      provider: deps?.aiScanProvider,
+      processInline: deps?.aiScanProcessInline,
+    }),
+  );
 
   return app
     .get("/health", (c) => c.json({ ok: true, service: "api" }))
@@ -78,6 +96,6 @@ export function createApp(deps?: Partial<AppDeps>) {
 export const app = createApp();
 export type ApiRoutes = typeof app;
 
-export { createTestAuth, createMemoryProfileStore, createMemoryFoodStore, createMemorySyncStore };
+export { createTestAuth, createMemoryProfileStore, createMemoryFoodStore, createMemorySyncStore, createMemoryAiScanStore };
 
 export default app;
