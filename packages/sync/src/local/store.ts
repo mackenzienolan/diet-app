@@ -1,18 +1,25 @@
 import { randomUUID } from "crypto";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lte } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import type { ClientMutationEnvelope, SyncableEntityName } from "../index";
 import {
   deletedRecords,
   localFoodLogEntries,
   localStoreMeta,
+  localWeightCheckIns,
   pendingMutations,
   syncState,
 } from "./schema";
-import type { LocalFoodLogEntry, LocalStore, PendingMutationRecord } from "./types";
+import type {
+  LocalFoodLogEntry,
+  LocalStore,
+  LocalWeightCheckIn,
+  PendingMutationRecord,
+} from "./types";
 
 type LocalSchema = {
   localFoodLogEntries: typeof localFoodLogEntries;
+  localWeightCheckIns: typeof localWeightCheckIns;
   pendingMutations: typeof pendingMutations;
   syncState: typeof syncState;
   deletedRecords: typeof deletedRecords;
@@ -131,6 +138,25 @@ export function createLocalStore(db: BunSQLiteDatabase<LocalSchema>): LocalStore
     };
   }
 
+  function mapWeightRow(row: (typeof localWeightCheckIns.$inferSelect)): LocalWeightCheckIn {
+    const payload = JSON.parse(row.payloadJson) as {
+      weight: number;
+      unit: "kg" | "lb";
+      source: "manual" | "health_kit" | "google_fit";
+    };
+    return {
+      id: row.id,
+      userId: row.userId,
+      localDate: row.localDate,
+      weight: payload.weight,
+      unit: payload.unit,
+      source: payload.source,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      deletedAt: row.deletedAt,
+    };
+  }
+
   return {
     async initializeLocalStore(userId: string, deviceId: string) {
       runLocalStoreMigrations(db);
@@ -229,6 +255,84 @@ export function createLocalStore(db: BunSQLiteDatabase<LocalSchema>): LocalStore
         .limit(limit);
 
       return rows.map((row) => mapFoodLogRow(row));
+    },
+
+    async listFoodLogEntriesInRange(startDate: string, endDate: string) {
+      if (!activeUserId) {
+        throw new Error("Local store not initialized");
+      }
+
+      const rows = await db
+        .select()
+        .from(localFoodLogEntries)
+        .where(
+          and(
+            eq(localFoodLogEntries.userId, activeUserId),
+            gte(localFoodLogEntries.localDate, startDate),
+            lte(localFoodLogEntries.localDate, endDate),
+            isNull(localFoodLogEntries.deletedAt),
+          ),
+        )
+        .orderBy(desc(localFoodLogEntries.localDate));
+
+      return rows.map((row) => mapFoodLogRow(row));
+    },
+
+    async insertOrUpdateWeightCheckIn(entry: LocalWeightCheckIn) {
+      if (!activeUserId) {
+        throw new Error("Local store not initialized");
+      }
+
+      await db
+        .insert(localWeightCheckIns)
+        .values({
+          id: entry.id,
+          userId: entry.userId,
+          localDate: entry.localDate,
+          payloadJson: JSON.stringify({
+            weight: entry.weight,
+            unit: entry.unit,
+            source: entry.source,
+          }),
+          createdAt: entry.createdAt,
+          updatedAt: entry.updatedAt,
+          deletedAt: entry.deletedAt ?? null,
+        })
+        .onConflictDoUpdate({
+          target: localWeightCheckIns.id,
+          set: {
+            localDate: entry.localDate,
+            payloadJson: JSON.stringify({
+              weight: entry.weight,
+              unit: entry.unit,
+              source: entry.source,
+            }),
+            updatedAt: entry.updatedAt,
+            deletedAt: entry.deletedAt ?? null,
+          },
+        });
+    },
+
+    async getWeightCheckIn(id: string) {
+      const rows = await db.select().from(localWeightCheckIns).where(eq(localWeightCheckIns.id, id));
+      const row = rows[0];
+      return row ? mapWeightRow(row) : null;
+    },
+
+    async listWeightCheckIns() {
+      if (!activeUserId) {
+        throw new Error("Local store not initialized");
+      }
+
+      const rows = await db
+        .select()
+        .from(localWeightCheckIns)
+        .where(
+          and(eq(localWeightCheckIns.userId, activeUserId), isNull(localWeightCheckIns.deletedAt)),
+        )
+        .orderBy(desc(localWeightCheckIns.localDate));
+
+      return rows.map((row) => mapWeightRow(row));
     },
 
     async enqueuePendingMutation(mutation: ClientMutationEnvelope) {

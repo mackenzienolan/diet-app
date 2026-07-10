@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./local": "./src/local/index.ts",
     "./diary": "./src/diary/repository.ts",
+    "./weight": "./src/weight/repository.ts",
     "./client": "./src/client/sync-service.ts"
   },
   "scripts": {

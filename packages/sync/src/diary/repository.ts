@@ -213,6 +213,24 @@ export function createDiaryRepository(store: LocalStore) {
       };
     },
 
+    async listDiaryDaysInRange(startDate: string, endDate: string): Promise<DiaryDay[]> {
+      const entries = await store.listFoodLogEntriesInRange(startDate, endDate);
+      const byDate = new Map<string, DiaryDayEntry[]>();
+      for (const entry of entries) {
+        const list = byDate.get(entry.localDate) ?? [];
+        list.push(entry);
+        byDate.set(entry.localDate, list);
+      }
+
+      return [...byDate.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, dayEntries]) => ({
+          date,
+          entries: dayEntries,
+          byMeal: groupByMeal(dayEntries),
+        }));
+    },
+
     async listRecentFoods(limit = 10): Promise<RecentFood[]> {
       const entries = await store.listRecentFoodLogEntries(limit * 3);
       const seen = new Set<string>();
